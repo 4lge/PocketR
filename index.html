@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PocketR – Offline R-Wasm IDE</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #0d1117; color: #e6edf3; font-family: system-ui, sans-serif; display: flex; flex-direction: column; height: 100dvh; }
+    header { display: flex; justify-content: space-between; align-items: center; padding: 10px 14px; background: #161b22; border-bottom: 1px solid #30363d; }
+    .status { font-size: 0.85rem; color: #7ee787; }
+    button { background: #238636; color: #fff; border: none; border-radius: 6px; padding: 7px 14px; font-weight: bold; cursor: pointer; }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    .workspace { display: grid; grid-template-columns: 1fr 1fr; flex: 1; overflow: hidden; }
+    @media (max-width: 768px) { .workspace { grid-template-columns: 1fr; grid-template-rows: 40% 60%; } }
+    textarea { width: 100%; height: 100%; background: #0d1117; color: #c9d1d9; border: none; border-right: 1px solid #30363d; padding: 14px; font-family: ui-monospace, monospace; font-size: 0.92rem; resize: none; outline: none; }
+    .right-pane { display: flex; flex-direction: column; overflow: hidden; }
+    .output-pane { display: flex; flex-direction: column; flex: 1; overflow-y: auto; padding: 12px; gap: 10px; }
+    pre { margin: 0; background: #161b22; padding: 10px 12px; border-radius: 8px; border: 1px solid #30363d; font-family: ui-monospace, monospace; font-size: 0.85rem; white-space: pre-wrap; color: #a5d6ff; }
+    pre.cmd-echo { background: transparent; border: none; padding: 2px 4px; color: #7ee787; font-weight: bold; }
+    #plotContainer img { max-width: 100%; border-radius: 8px; background: #fff; border: 1px solid #30363d; }
+    .cli-bar { display: flex; align-items: center; gap: 8px; padding: 8px 12px; background: #161b22; border-top: 1px solid #30363d; }
+    .cli-prompt { color: #7ee787; font-family: ui-monospace, monospace; font-weight: bold; font-size: 0.95rem; }
+    .cli-input { flex: 1; background: #0d1117; color: #e6edf3; border: 1px solid #30363d; border-radius: 6px; padding: 7px 10px; font-family: ui-monospace, monospace; font-size: 0.9rem; outline: none; }
+    .cli-input:focus { border-color: #58a6ff; }
+  </style>
+  <script type="module" crossorigin src="./assets/index-S72yp57q.js"></script>
+</head>
+<body>
+  <header>
+    <div><strong>📊 PocketR</strong> <span id="statusLabel" class="status">⏳ Lade R-WebAssembly...</span></div>
+    <div style="display: flex; gap: 8px;">
+      <button id="clearBtn" style="background: #30363d;" title="Ausgabe leeren">🧹 Clear</button>
+      <button id="runBtn" disabled>▶ Ausführen (Strg+Enter)</button>
+    </div>
+  </header>
+  <div class="workspace">
+    <textarea id="codeEditor" spellcheck="false"># Offline R-Wasm Test (Text & Plot)
+set.seed(42)
+x <- rnorm(250, mean = 100, sd = 15)
+cat("Mittelwert:", round(mean(x), 2), "| SD:", round(sd(x), 2), "\n")
+print(summary(x))
+
+hist(x, col = "#2ea44f", border = "white",
+     main = "Normalverteilung in Offline-webR",
+     xlab = "Messwerte")
+abline(v = mean(x), col = "#ff3b30", lwd = 3)</textarea>
+    <div class="right-pane">
+      <div id="outputPane" class="output-pane">
+        <pre id="consoleOutput">Bereit nach Initialisierung...</pre>
+        <div id="plotContainer"></div>
+      </div>
+      <div class="cli-bar">
+        <span class="cli-prompt">&gt;</span>
+        <input id="cliInput" class="cli-input" type="text" placeholder="R-Befehl eingeben (z. B. quantile(x) oder ls()) + Enter..." disabled />
+      </div>
+    </div>
+  </div>
+</body>
+</html>
