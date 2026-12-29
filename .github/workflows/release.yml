@@ -1,0 +1,117 @@
+name: Build PocketR Web, Mobile & Desktop Releases
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  build-web-and-android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 'lts/*'
+          cache: 'npm'
+      - uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+          cache: 'gradle'
+
+      - name: Build Web & PWA
+        run: |
+          npm ci
+          npm run build
+          cd dist && zip -r ../PocketR-web-pwa.zip .
+
+      - name: Build & Rename Android APK
+        run: |
+          VERSION=${GITHUB_REF_NAME#v}
+          npx cap sync android
+          cd android && chmod +x gradlew && ./gradlew assembleDebug
+          cd ..
+          cp android/app/build/outputs/apk/debug/app-debug.apk "PocketR-${VERSION}.apk"
+
+      - name: Publish Web & Android to Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            PocketR-web-pwa.zip
+            PocketR-*.apk
+
+      - name: Deploy dist/ to gh-pages
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./dist
+          enable_jekyll: false
+
+  build-ios-and-macos-desktop:
+    runs-on: macos-latest
+    env:
+      HAS_APPLE_CERT: ${{ secrets.APPLE_CERT_P12_BASE64 }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 'lts/*'
+          cache: 'npm'
+
+      - name: Build Web & Sync iOS
+        run: |
+          npm ci
+          npm run build
+          npx cap sync ios
+
+      - name: Build Unsigned iOS IPA
+        if: env.HAS_APPLE_CERT == ''
+        run: |
+          cd ios/App
+          xcodebuild -project App.xcodeproj -scheme App -configuration Release -sdk iphoneos -archivePath build/App.xcarchive archive CODE_SIGN_IDENTITY="" CODE_SIGNING_REQUIRED=NO CODE_SIGNING_ALLOWED=NO
+          mkdir -p build/Payload
+          cp -r build/App.xcarchive/Products/Applications/App.app build/Payload/
+          cd build && zip -r ../../../PocketR-ios-unsigned.ipa Payload
+
+      - name: Build macOS Desktop App (DMG & ZIP)
+        run: npm run dist:mac
+
+      - name: Publish iOS & macOS Desktop to Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            PocketR-ios-*.ipa
+            release/*.dmg
+            release/*.zip
+
+  build-desktop-linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 'lts/*'
+          cache: 'npm'
+      - run: npm ci && npm run dist:linux
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            release/*.AppImage
+            release/*.deb
+
+  build-desktop-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 'lts/*'
+          cache: 'npm'
+      - run: npm ci && npm run dist:win
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: release/*.exe
