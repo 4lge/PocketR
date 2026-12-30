@@ -1,5 +1,5 @@
 {
-  "appId": "at.pocketr.ide",
+  "appId": "net.algepop.pocketr",
   "productName": "PocketR",
   "directories": { "output": "release" },
   "files": ["dist/**/*", "electron/**/*", "package.json"],
@@ -16,6 +16,8 @@
     "target": ["dmg", "zip"],
     "icon": "public/icon-512.png",
     "category": "public.app-category.developer-tools",
-    "identity": null
+    "hardenedRuntime": true,
+    "gatekeeperAssess": false
   }
 }
+
