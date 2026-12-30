@@ -7,7 +7,8 @@
   "type": "module",
   "main": "electron/main.cjs",
   "scripts": {
-    "copy-webr": "node -e\"'fs.mkdirSync('public/webr', {recursive: true}); fs.cpSync('node_modules/webr/dist', 'public/webr', {recursive: true});\"",
+    "copy-webr": "node -e \"fs.mkdirSync('public/webr', {recursive: true}); fs.cpSync('node_modules/webr/dist', 'public/webr', {recursive: true});\"",
+
     "dev": "npm run copy-webr && vite --host",
     "build": "npm run copy-webr && vite build --base=./",
     "electron:dev": "npm run build && electron .",
