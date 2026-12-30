@@ -124,18 +124,20 @@ jobs:
           </plist>
           EOF
 
-          # 4. Archivieren & als signierte IPA exportieren
+                    # 4. Archivieren & als signierte IPA exportieren
           cd ios/App
+          xcrun agvtool new-version -all ${GITHUB_RUN_NUMBER}
+
+          cat <<EOF > /tmp/Signing.xcconfig
+          CODE_SIGN_STYLE = Manual
+          DEVELOPMENT_TEAM = 6BBERVS375
+          CODE_SIGN_IDENTITY[sdk=iphoneos*] = Apple Distribution
+          PROVISIONING_PROFILE_SPECIFIER[sdk=iphoneos*] = ${PROFILE_UUID}
+          EOF
+
           xcodebuild -workspace App.xcworkspace -scheme App -configuration Release -sdk iphoneos \
             -archivePath build/App.xcarchive archive \
-            CODE_SIGN_STYLE=Manual \
-            DEVELOPMENT_TEAM=6BBERVS375 \
-            CODE_SIGN_IDENTITY="Apple Distribution" \
-            PROVISIONING_PROFILE_SPECIFIER="$PROFILE_UUID"
-
-          xcodebuild -exportArchive -archivePath build/App.xcarchive \
-            -exportOptionsPlist /tmp/ExportOptions.plist \
-            -exportPath build/export
+            -xcconfig /tmp/Signing.xcconfig
 
           cp build/export/*.ipa ../../PocketR-ios-signed.ipa
 
