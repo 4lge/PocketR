@@ -146,7 +146,7 @@ jobs:
           if [ -n "$APPLE_API_KEY_BASE64" ]; then
             mkdir -p /tmp/private_keys
             if [[ "$APPLE_API_KEY_BASE64" == *"BEGIN PRIVATE KEY"* ]]; then printf "%s\n" "$APPLE_API_KEY_BASE64" > /tmp/private_keys/AuthKey_${APPLE_API_KEY_ID}.p8; else echo "$APPLE_API_KEY_BASE64" | tr -d "\n\r " | base64 -d > /tmp/private_keys/AuthKey_${APPLE_API_KEY_ID}.p8; fi
-            head -n 1 "$KEY_FILE" && API_PRIVATE_KEYS_DIR=/tmp/private_keys xcrun altool --upload-app --type ios -f ../../PocketR-ios-signed.ipa \
+            head -n 1 "$KEY_FILE" && API_PRIVATE_KEYS_DIR=/tmp/private_keys head -n 1 "$KEY_FILE" && wc -l "$KEY_FILE" && API_PRIVATE_KEYS_DIR=/tmp/private_keys xcrun altool --upload-app --type ios -f ../../PocketR-ios-signed.ipa \
               --apiKey "$APPLE_API_KEY_ID" --apiIssuer "$APPLE_API_ISSUER"
           fi
 
