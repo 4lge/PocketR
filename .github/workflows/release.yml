@@ -145,7 +145,7 @@ jobs:
           # 5. Direkt in TestFlight hochladen (optional, nutzt deine bestehenden API-Secrets)
           if [ -n "$APPLE_API_KEY_BASE64" ]; then
             mkdir -p ~/private_keys
-            echo "$APPLE_API_KEY_BASE64" | base64 -d > ~/private_keys/AuthKey_${APPLE_API_KEY_ID}.p8
+            if [[ "$APPLE_API_KEY_BASE64" == *"BEGIN PRIVATE KEY"* ]]; then printf "%s\n" "$APPLE_API_KEY_BASE64" > ~/private_keys/AuthKey_${APPLE_API_KEY_ID}.p8; else echo "$APPLE_API_KEY_BASE64" | tr -d "\n\r " | base64 -d > ~/private_keys/AuthKey_${APPLE_API_KEY_ID}.p8; fi
             xcrun altool --upload-app --type ios -f ../../PocketR-ios-signed.ipa \
               --apiKey "$APPLE_API_KEY_ID" --apiIssuer "$APPLE_API_ISSUER"
           fi
@@ -159,7 +159,7 @@ jobs:
           APPLE_API_ISSUER: ${{ secrets.APPLE_API_ISSUER }}
         run: |
           if [ -n "$APPLE_API_KEY_BASE64" ]; then
-            echo "$APPLE_API_KEY_BASE64" | base64 -d > /tmp/AuthKey.p8
+            if [[ "$APPLE_API_KEY_BASE64" == *"BEGIN PRIVATE KEY"* ]]; then printf "%s\n" "$APPLE_API_KEY_BASE64" > /tmp/AuthKey.p8; else echo "$APPLE_API_KEY_BASE64" | tr -d "\n\r " | base64 -d > /tmp/AuthKey.p8; fi
             export APPLE_API_KEY=/tmp/AuthKey.p8
           fi
           npm run dist:mac
