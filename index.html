@@ -2,12 +2,12 @@
 <html lang="de">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content" />
   <title>PocketR – Offline R-Wasm IDE</title>
   <style>
     * { box-sizing: border-box; }
     body { margin: 0; background: #0d1117; color: #e6edf3; font-family: system-ui, sans-serif; display: flex; flex-direction: column; height: 100dvh; }
-    header { display: flex; justify-content: space-between; align-items: center; padding: 10px 14px; background: #161b22; border-bottom: 1px solid #30363d; }
+    header { display: flex; justify-content: space-between; align-items: center; padding: calc(10px + env(safe-area-inset-top, 0px)) 14px 10px 14px; background: #161b22; border-bottom: 1px solid #30363d; }
     .status { font-size: 0.85rem; color: #7ee787; }
     button { background: #238636; color: #fff; border: none; border-radius: 6px; padding: 7px 14px; font-weight: bold; cursor: pointer; }
     button:disabled { opacity: 0.5; cursor: not-allowed; }
@@ -19,7 +19,8 @@
     pre { margin: 0; background: #161b22; padding: 10px 12px; border-radius: 8px; border: 1px solid #30363d; font-family: ui-monospace, monospace; font-size: 0.85rem; white-space: pre-wrap; color: #a5d6ff; }
     pre.cmd-echo { background: transparent; border: none; padding: 2px 4px; color: #7ee787; font-weight: bold; }
     #plotContainer img { max-width: 100%; border-radius: 8px; background: #fff; border: 1px solid #30363d; }
-    .cli-bar { display: flex; align-items: center; gap: 8px; padding: 8px 12px; background: #161b22; border-top: 1px solid #30363d; }
+    .cli-bar { display: flex; align-items: center; gap: 8px; padding: 10px 12px calc(12px + env(safe-area-inset-bottom, 0px)) 12px; background: #161b22; border-top: 1px solid #30363d; }
+    @media (max-width: 768px) { .cli-bar { padding-bottom: max(38px, calc(16px + env(safe-area-inset-bottom, 0px))); } }
     .cli-prompt { color: #7ee787; font-family: ui-monospace, monospace; font-weight: bold; font-size: 0.95rem; }
     .cli-input { flex: 1; background: #0d1117; color: #e6edf3; border: 1px solid #30363d; border-radius: 6px; padding: 7px 10px; font-family: ui-monospace, monospace; font-size: 0.9rem; outline: none; }
     .cli-input:focus { border-color: #58a6ff; }
