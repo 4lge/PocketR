@@ -1,7 +1,7 @@
 import type { CapacitorConfig } from '@capacitor/cli';
 
 const config: CapacitorConfig = {
-  appId: 'at.pocketr.ide',
+  appId: 'net.algepop.pocketr',
   appName: 'PocketR',
   webDir: 'dist'
 };
