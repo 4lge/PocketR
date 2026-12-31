@@ -67,6 +67,7 @@ jobs:
           npm ci
           npm run build
           npx cap sync ios
+          (cd ios/App && agvtool new-version -all $((GITHUB_RUN_NUMBER + 15)))
 
       - name: Build Unsigned iOS IPA
         if: env.HAS_APPLE_CERT == ''
